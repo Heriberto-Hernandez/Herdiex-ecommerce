@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HerDiex | Tu estilo cambia el mundo</title>
+  <link rel="stylesheet" href="../public/css/estilos.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Modal de Ofertas / Promociones (Checklist: Ventana Emergente) -->
+  <div class="superposicion-modal" id="modalOferta">
+    <div class="caja-modal">
+      <button class="boton-cerrar" id="botonCerrarModal">&times;</button>
+      <span class="etiqueta-oferta">Oferta Especial</span>
+      <h2>¡15% OFF en tu primera compra!</h2>
+      <p>Viste consciente con prendas elaboradas a base de algodón recuperado y fibras ecológicas.</p>
+      <div class="codigo-descuento">HERDIEX15</div>
+      <button class="boton-accion" id="botonAceptarOferta">Aprovechar Descuento</button>
+    </div>
+  </div>
+
+  <!-- Encabezado Principal -->
+  <header class="encabezado-superior">
+    <div class="contenedor barra-encabezado">
+      <div class="marca-identidad">
+        <h1 class="logotipo">HerDiex</h1>
+        <span class="lema">Tu estilo cambia el mundo</span>
+      </div>
+
+      <div class="barra-busqueda">
+        <input type="text" id="campoBusqueda" placeholder="Buscar playeras, sudaderas, blusas...">
+        <button id="botonBuscar">🔍</button>
+      </div>
+
+      <div class="acciones-usuario">
+        <button class="boton-icono" id="botonVerDeseos" title="Lista de Deseos">
+          ❤️ <span class="contador-insignia" id="contadorDeseos">0</span>
+        </button>
+        <button class="boton-icono" id="botonVerCarrito" title="Carrito de Compras">
+          🛒 <span class="contador-insignia" id="contadorCarrito">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú de Navegación -->
+    <nav class="barra-navegacion">
+      <div class="contenedor enlaces-navegacion">
+        <a href="#catalogo">Catálogo</a>
+        <a href="#nosotros">Nosotros</a>
+        <a href="#resenas">Reseñas</a>
+        <a href="#preguntas-frecuentes">Preguntas Frecuentes</a>
+        <a href="#contacto">Contacto</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="contenedor principal">
+
+    <!-- Hero / Presentación -->
+    <section class="seccion-hero">
+      <h2>Moda Sostenible y Consciente</h2>
+      <p>Prendas éticas diseñadas con textiles de bajo impacto ambiental y comercio justo.</p>
+      <a href="#catalogo" class="boton-primario">Explorar Colección</a>
+    </section>
+
+    <!-- Catálogo de Productos -->
+    <section class="seccion-catalogo" id="catalogo">
+      <div class="encabezado-seccion">
+        <h2>Nuestra Colección</h2>
+        <p>Prendas diseñadas para durar y reducir la huella textil.</p>
+      </div>
+
+      <div class="cuadricula-productos" id="contenedorProductos">
+        <!-- Generado dinámicamente desde JavaScript -->
+      </div>
+    </section>
+
+    <!-- Sección Nosotros -->
+    <section class="seccion-nosotros" id="nosotros">
+      <h2>Sobre Herdiex</h2>
+      <p>Herdiex Eco Wear S.A. de C.V. nació con la convicción de que el diseño contemporáneo y el cuidado del planeta no son opuestos. Cada una de nuestras prendas reduce hasta un 70% el gasto hídrico frente a la industria textil tradicional.</p>
+    </section>
+
+    <!-- Reseñas -->
+    <section class="seccion-resenas" id="resenas">
+      <h2>Opiniones de Compradores</h2>
+      <div class="cuadricula-resenas">
+        <article class="tarjeta-resena">
+          <div class="estrellas">★★★★★</div>
+          <p>"La sudadera tiene una calidad y grosor excelente. Se siente muy suave y el empaque venía completamente sin plásticos."</p>
+          <strong>— Carlos M.</strong>
+        </article>
+        <article class="tarjeta-resena">
+          <div class="estrellas">★★★★★</div>
+          <p>"Excelente corte en la playera ecológica. Llegó a Coacalco en 3 días hábiles en perfecto estado."</p>
+          <strong>— Mariana R.</strong>
+        </article>
+      </div>
+    </section>
+
+    <!-- Preguntas Frecuentes & Políticas -->
+    <section class="seccion-faq" id="preguntas-frecuentes">
+      <h2>Preguntas Frecuentes y Políticas</h2>
+      <div class="grupo-acordeon">
+        <details class="item-acordeon">
+          <summary>¿Cuáles son los tiempos de envío?</summary>
+          <div class="contenido-acordeon">
+            <p>Realizamos envíos a todo México mediante paqueterías seguras en un plazo estándar de 3 a 7 días hábiles.</p>
+          </div>
+        </details>
+        <details class="item-acordeon">
+          <summary>¿Qué métodos de pago aceptan?</summary>
+          <div class="contenido-acordeon">
+            <p>Tarjetas de débito/crédito (Visa, MasterCard, AMEX), PayPal, transferencia bancaria directa y pagos en tiendas OXXO.</p>
+          </div>
+        </details>
+        <details class="item-acordeon">
+          <summary>¿Cómo funciona la política de cambios y devoluciones?</summary>
+          <div class="contenido-acordeon">
+            <p>Cuentas con 15 días posteriores a la entrega para solicitar cambios. La prenda debe estar sin uso y conservar sus etiquetas originales.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Panel Lateral: Carrito Desplegable -->
+  <aside class="panel-lateral" id="panelCarrito">
+    <div class="cabecera-panel">
+      <h3>Tu Carrito de Compra</h3>
+      <button class="boton-cerrar" id="botonCerrarCarrito">&times;</button>
+    </div>
+    <div class="lista-items-panel" id="elementosCarrito"></div>
+    <div class="pie-panel">
+      <div class="fila-total">
+        <span>Total:</span>
+        <strong id="montoTotalCarrito">$0.00 MXN</strong>
+      </div>
+      <button class="boton-primario ancho-completo" id="botonFinalizarCompra">Confirmar Compra</button>
+      <button class="boton-secundario ancho-completo" id="botonVaciarCarrito">Vaciar Carrito</button>
+    </div>
+  </aside>
+
+  <!-- Panel Lateral: Lista de Deseos -->
+  <aside class="panel-lateral" id="panelDeseos">
+    <div class="cabecera-panel">
+      <h3>Lista de Deseos</h3>
+      <button class="boton-cerrar" id="botonCerrarDeseos">&times;</button>
+    </div>
+    <div class="lista-items-panel" id="elementosDeseos"></div>
+  </aside>
+
+  <!-- Pie de Página -->
+  <footer class="pie-pagina" id="contacto">
+    <div class="contenedor cuadricula-footer">
+      <div>
+        <h4>HerDiex</h4>
+        <p>Razón Social: Herdiex Eco Wear S.A. de C.V.</p>
+        <p>RFC: HEW250101A1X</p>
+        <p>16 de Septiembre, Coacalco, Edo. Méx.</p>
+      </div>
+      <div>
+        <h4>Atención al Cliente</h4>
+        <p>Lunes a Viernes: 10:00 a 18:00 hrs</p>
+        <p>Teléfono: (+52) 947 002 963</p>
+        <p>Correo: herdiex72@gmail.com</p>
+      </div>
+      <div>
+        <h4>Redes Sociales</h4>
+        <div class="enlaces-redes">
+          <a href="#">Instagram: @herdiex</a>
+          <a href="#">TikTok: @herdiex</a>
+        </div>
+      </div>
+    </div>
+    <div class="derechos">
+      <p>&copy; 2026 HerDiex. Todos los derechos reservados. Moda responsable y ecológica.</p>
+    </div>
+  </footer>
+
+  <script src="../public/js/app.js"></script>
+</body>
+</html>
