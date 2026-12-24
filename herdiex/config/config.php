@@ -1,7 +1,7 @@
 <?php
 class Conexion {
     private static $host = "localhost";
-    private static $db   = "herdiex_db";
+    private static $db   = "herdiex_sistema_db";
     private static $user = "root";
     private static $pass = "";
     private static $charset = "utf8mb4";
