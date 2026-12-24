@@ -3,66 +3,20 @@
  * Arquitectura modular con funciones en español y almacenamiento persistente.
  */
 
-// Catálogo base fallback (si la base de datos local aún no contiene datos)
-const catalogoInicialPrendas = [
-  { id: 1, nombre: "Playera Hombre Cuello Redondo", categoria: "Hombre", precio: 380, material: "100% Algodón Recuperado", descripcion: "Corte clásico regular fit con tintes de base vegetal.", imagen: "👕" },
-  { id: 2, nombre: "Sudadera Sin Gorro Hombre", categoria: "Hombre", precio: 620, material: "Algodón y Poliéster Reciclado", descripcion: "Tejido térmico ultra suave sin plásticos vírgenes.", imagen: "🧥" },
-  { id: 3, nombre: "Sudadera Hoodie Hombre", categoria: "Hombre", precio: 690, material: "Fibras de Botellas PET y Algodón", descripcion: "Bolsillo canguro y capucha reforzada.", imagen: "🎽" },
-  { id: 4, nombre: "Blusa Manga Corta Mujer", categoria: "Mujer", precio: 360, material: "Tencel Lyocell Orgánico", descripcion: "Caída ligera, suave y altamente transpirable.", imagen: "👚" },
-  { id: 5, nombre: "Blusa Casual Textil Ecológico", categoria: "Mujer", precio: 410, material: "Lino y Algodón Orgánico", descripcion: "Diseño fresco para cualquier ocasión.", imagen: "👗" }
-];
-
 // --- MODELO: Manejo del Estado Local (Persistencia) ---
 const ModeloPersistencia = {
   obtenerCarrito() {
-    return JSON.parse(localStorage.getItem("herdiex_carrito")) || [];
+    return JSON.parse(localStorage.getItem("herdiex_carrito2")) || [];
   },
   guardarCarrito(items) {
-    localStorage.setItem("herdiex_carrito", JSON.stringify(items));
+    localStorage.setItem("herdiex_carrito2", JSON.stringify(items));
   },
   obtenerDeseos() {
-    return JSON.parse(localStorage.getItem("herdiex_deseos")) || [];
+    return JSON.parse(localStorage.getItem("herdiex_deseos2")) || [];
   },
   guardarDeseos(items) {
-    localStorage.setItem("herdiex_deseos", JSON.stringify(items));
+    localStorage.setItem("herdiex_deseos2", JSON.stringify(items));
   },
-  registrarTransaccion(datosTransaccion) {
-    const historial = JSON.parse(localStorage.getItem("herdiex_transacciones")) || [];
-    historial.push(datosTransaccion);
-    localStorage.setItem("herdiex_transacciones", JSON.stringify(historial));
-  }
-};
-
-// --- SERVICIO: Transacciones Simuladas (Inter-App) ---
-class CreadorTransaccion {
-  constructor(carrito, comprador, metodo) {
-    this.folioTransaccion = "HDX-" + Date.now();
-    this.fechaCreacion = new Date().toISOString();
-    this.comprador = comprador;
-    this.productos = carrito;
-    this.metodoPago = metodo;
-    this.total = carrito.reduce((acumulado, item) => acumulado + item.precio * item.cantidad, 0);
-    this.estado = "PENDIENTE";
-  }
-}
-
-const ServicioTransacciones = {
-  async procesarCobro(datos) {
-    // Simula comunicación HTTP/REST con otra app receptora
-    return new Promise((resolver, rechazar) => {
-      setTimeout(() => {
-        if (datos.total > 0) {
-          datos.estado = "COMPLETADA";
-          datos.codigoAutorizacion = "AUTH-" + Math.floor(100000 + Math.random() * 900000);
-          ModeloPersistencia.registrarTransaccion(datos);
-          resolver(datos);
-        } else {
-          datos.estado = "RECHAZADA";
-          rechazar(new Error("El monto total debe ser mayor a cero."));
-        }
-      }, 1000);
-    });
-  }
 };
 
 // --- CONTROLADOR: Lógica de Interfaz y Eventos ---
@@ -75,19 +29,18 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function inicializarTienda() {
-  try {
-    // Intenta consumir los productos del controlador PHP
-    const respuesta = await fetch("../controllers/ProductoController.php?accion=listar");
-    if (!respuesta.ok) throw new Error("Endpoint PHP no disponible");
-    listaProductosGlobal = await respuesta.json();
-  } catch (error) {
-    console.warn("Usando catálogo local de contingencia:", error.message);
-    listaProductosGlobal = catalogoInicialPrendas;
-  }
-
+  listaProductosGlobal = await (await fetch("../api/productos.php")).json();
   renderizarCatalogo(listaProductosGlobal);
   actualizarVistaCarrito();
   actualizarVistaDeseos();
+
+  const { usuario } = await (await fetch("../api/sesion.php")).json();
+  if (usuario) {
+    const enlace = document.getElementById("enlaceUsuario");
+    enlace.href = "cuenta.html";
+    enlace.textContent = usuario.nombre;
+    if (usuario.foto) enlace.insertAdjacentHTML("afterbegin", `<img class="avatar" src="../public/uploads/${usuario.foto}" alt=""> `);
+  }
 }
 
 // 1. Renderizado del Catálogo
@@ -103,12 +56,14 @@ function renderizarCatalogo(productos) {
   const listaDeseos = ModeloPersistencia.obtenerDeseos();
 
   productos.forEach(producto => {
-    const esDeseo = listaDeseos.some(d => d.id === producto.id);
+    const esDeseo = listaDeseos.some(d => d.productoId === producto.id);
     const tarjeta = document.createElement("article");
     tarjeta.className = "tarjeta-producto";
     tarjeta.innerHTML = `
       <div class="tarjeta-imagen-contenedor">
-        <span style="font-size: 5rem;">${producto.imagen || '👕'}</span>
+        ${(producto.imagen_principal || '').includes('.')
+          ? `<img src="../public/img/${producto.imagen_principal}" alt="">`
+          : `<span style="font-size: 5rem;">${producto.imagen_principal || '👕'}</span>`}
         <button class="boton-deseo-flotante" onclick="conmutarDeseo(${producto.id})" title="Favorito">
           ${esDeseo ? '❤️' : '🤍'}
         </button>
@@ -117,9 +72,13 @@ function renderizarCatalogo(productos) {
         <span class="categoria-tag">${producto.categoria} • ${producto.material}</span>
         <h3>${producto.nombre}</h3>
         <p class="descripcion-prenda">${producto.descripcion}</p>
+        <select class="campo" id="variante${producto.id}">
+          ${producto.variantes.map(v => `<option value="${v.id}">${v.talla} - ${v.color} (quedan ${v.stock})</option>`).join('')}
+        </select>
+        <a href="producto.html?id=${producto.id}">Reseñas</a>
         <div class="tarjeta-pie">
           <span class="precio-texto">$${Number(producto.precio).toFixed(2)}</span>
-          <button class="boton-primario" onclick="agregarAlCarrito(${producto.id})">Agregar</button>
+          <button class="boton-primario" onclick="agregarAlCarrito(elegido(${producto.id}))" ${producto.variantes.length ? '' : 'disabled'}>${producto.variantes.length ? 'Agregar' : 'Agotado'}</button>
         </div>
       </div>
     `;
@@ -128,23 +87,23 @@ function renderizarCatalogo(productos) {
 }
 
 // 2. Gestión del Carrito
-function agregarAlCarrito(idProducto) {
+// Toma el producto con la talla y color elegidos
+function elegido(idProducto) {
   const producto = listaProductosGlobal.find(p => p.id === idProducto);
-  if (!producto) return;
+  const idVariante = Number(document.getElementById("variante" + idProducto).value);
+  const v = producto.variantes.find(x => x.id === idVariante);
+  if (!v) return null;
+  return { id: v.id, productoId: producto.id, nombre: `${producto.nombre} (${v.talla}, ${v.color})`, precio: Number(producto.precio), stock: v.stock };
+}
 
+function agregarAlCarrito(item) {
+  if (!item) return;
   const carrito = ModeloPersistencia.obtenerCarrito();
-  const elementoExistente = carrito.find(item => item.id === idProducto);
+  const existente = carrito.find(i => i.id === item.id);
+  if (existente && existente.cantidad >= item.stock) return alert("Ya no hay más piezas disponibles.");
 
-  if (elementoExistente) {
-    elementoExistente.cantidad += 1;
-  } else {
-    carrito.push({
-      id: producto.id,
-      nombre: producto.nombre,
-      precio: Number(producto.precio),
-      cantidad: 1
-    });
-  }
+  if (existente) existente.cantidad += 1;
+  else carrito.push({ ...item, cantidad: 1 });
 
   ModeloPersistencia.guardarCarrito(carrito);
   actualizarVistaCarrito();
@@ -195,12 +154,14 @@ function conmutarDeseo(idProducto) {
   if (!producto) return;
 
   let deseos = ModeloPersistencia.obtenerDeseos();
-  const existe = deseos.some(d => d.id === idProducto);
+  const existe = deseos.some(d => d.productoId === idProducto);
 
   if (existe) {
-    deseos = deseos.filter(d => d.id !== idProducto);
+    deseos = deseos.filter(d => d.productoId !== idProducto);
   } else {
-    deseos.push({ id: producto.id, nombre: producto.nombre, precio: producto.precio });
+    const item = elegido(idProducto);
+    if (!item) return alert("Producto agotado.");
+    deseos.push(item);
   }
 
   ModeloPersistencia.guardarDeseos(deseos);
@@ -227,39 +188,16 @@ function actualizarVistaDeseos() {
           <strong>${item.nombre}</strong>
           <div style="font-size: 0.85rem;">$${Number(item.precio).toFixed(2)}</div>
         </div>
-        <button onclick="conmutarDeseo(${item.id})" style="background: none; border: none; cursor: pointer;">✕</button>
+        <button class="boton-primario" onclick="deseoAlCarrito(${item.id})">Al carrito</button>
+        <button onclick="conmutarDeseo(${item.productoId})" style="background: none; border: none; cursor: pointer;">✕</button>
       `;
       contenedorItems.appendChild(fila);
     });
   }
 }
 
-// 4. Finalización de Transacción
-async function ejecutarConfirmacionDeCompra() {
-  const carrito = ModeloPersistencia.obtenerCarrito();
-  if (carrito.length === 0) {
-    alert("El carrito está vacío.");
-    return;
-  }
-
-  const comprador = {
-    nombre: "Cliente Registrado",
-    correo: "contacto@herdiex.com"
-  };
-
-  const nuevaTransaccion = new CreadorTransaccion(carrito, comprador, "TARJETA_OXXO");
-
-  try {
-    const confirmacion = await ServicioTransacciones.procesarCobro(nuevaTransaccion);
-    alert(`¡Compra Exitosa!\nFolio: ${confirmacion.codigoAutorizacion}\nEnviaremos los detalles a tu correo.`);
-    
-    // Limpiar carrito tras concretar la transacción
-    ModeloPersistencia.guardarCarrito([]);
-    actualizarVistaCarrito();
-    document.getElementById("panelCarrito").classList.remove("activo");
-  } catch (error) {
-    alert("No se pudo procesar la transacción: " + error.message);
-  }
+function deseoAlCarrito(idVariante) {
+  agregarAlCarrito(ModeloPersistencia.obtenerDeseos().find(d => d.id === idVariante));
 }
 
 // 5. Configuración de Eventos UI y Modales
@@ -278,7 +216,7 @@ function configurarEventosUI() {
     actualizarVistaCarrito();
   });
 
-  document.getElementById("botonFinalizarCompra").addEventListener("click", ejecutarConfirmacionDeCompra);
+  document.getElementById("botonFinalizarCompra").addEventListener("click", () => location.href = "comprar.html");
 
   // Buscador interactivo en tiempo real
   document.getElementById("campoBusqueda").addEventListener("input", (e) => {
@@ -291,21 +229,22 @@ function configurarEventosUI() {
   });
 }
 
-function gestionarModalOferta() {
+async function gestionarModalOferta() {
   const modal = document.getElementById("modalOferta");
-  const cerradoPreviamente = sessionStorage.getItem("herdiex_oferta_vista");
+  const [cupon] = await (await fetch("../api/cupones.php")).json();
+  if (!cupon) return;
+  document.getElementById("textoOferta").textContent = cupon.descripcion;
+  document.getElementById("codigoOferta").textContent = cupon.codigo;
 
-  if (!cerradoPreviamente) {
-    setTimeout(() => {
-      modal.style.display = "flex";
-    }, 1500);
+  // Sale al entrar a la tienda y cada vez que inicias sesión
+  if (location.search.includes("bienvenida") || !sessionStorage.getItem("herdiex_oferta_vista")) {
+    modal.style.display = "flex";
   }
 
   const cerrar = () => {
     modal.style.display = "none";
     sessionStorage.setItem("herdiex_oferta_vista", "true");
   };
-
   document.getElementById("botonCerrarModal").addEventListener("click", cerrar);
   document.getElementById("botonAceptarOferta").addEventListener("click", cerrar);
 }

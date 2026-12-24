@@ -828,3 +828,12 @@ body {
     right: -100%;
   }
 }
+/* Formularios y páginas de cuenta */
+.pagina { padding: 2.5rem 0 4rem; max-width: 720px; }
+.formulario { display: grid; gap: 0.8rem; max-width: 420px; margin: 1rem 0 2rem; }
+.campo { display: block; width: 100%; padding: 0.55rem; border: 1px solid var(--color-borde); border-radius: 6px; margin-bottom: 0.4rem; }
+.encabezado-seccion .campo { max-width: 450px; margin: 0.8rem auto 0; }
+.avatar { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; vertical-align: middle; }
+.pie-panel .boton-primario { text-align: center; }
+.acciones-usuario { flex-wrap: wrap; }
+.pagina h2 { margin-top: 1.5rem; }
