@@ -83,17 +83,86 @@ async function cargar() {
   if ($("listaResenas")) {
     const id = new URLSearchParams(location.search).get("id");
     $("productoId").value = id;
-    const [productos, resenas] = await Promise.all([
-      pedir("productos.php"),
-      pedir("resenas.php?id=" + encodeURIComponent(id))
-    ]);
+    let productos;
+    let resenas;
+    try {
+      [productos, resenas] = await Promise.all([
+        pedir("productos.php"),
+        pedir("resenas.php?id=" + encodeURIComponent(id))
+      ]);
+    } catch (error) {
+      console.error("No se pudo cargar la ficha del producto.", error);
+      $("detalleProducto").textContent = "No se pudo cargar el producto. Recarga la página e inténtalo de nuevo.";
+      $("tituloResenas").textContent = "Reseñas no disponibles";
+      $("listaResenas").textContent = "No se pudieron cargar las reseñas.";
+      $("formularioResena").hidden = true;
+      return;
+    }
+
     const producto = productos.find(p => String(p.id) === id);
     if (!producto) {
+      $("detalleProducto").innerHTML = "<p>No se encontró este producto.</p>";
       $("tituloResenas").textContent = "Producto no encontrado";
       $("listaResenas").innerHTML = "<p>No se encontró este producto.</p>";
       $("formularioResena").hidden = true;
       return;
     }
+
+    const agotado = producto.variantes.length === 0;
+    const imagen = (producto.imagen_principal || "").includes(".")
+      ? `<img src="../public/img/${encodeURIComponent(producto.imagen_principal)}" alt="${limpiar(producto.nombre)}">`
+      : `<span class="imagen-producto-placeholder">${limpiar(producto.imagen_principal || "👕")}</span>`;
+    $("detalleProducto").innerHTML = `
+      <div class="detalle-imagen-producto">${imagen}</div>
+      <div class="detalle-info-producto">
+        <p class="categoria-tag">${limpiar(producto.categoria)} • ${limpiar(producto.material)}</p>
+        <h1>${limpiar(producto.nombre)}</h1>
+        <p class="precio-producto">$${Number(producto.precio).toFixed(2)} MXN</p>
+        <p class="descripcion-producto">${limpiar(producto.descripcion)}</p>
+        <label for="varianteProducto">Talla y color</label>
+        <select class="campo" id="varianteProducto" ${agotado ? "disabled" : ""}>
+          ${agotado
+            ? '<option value="">Agotado</option>'
+            : producto.variantes.map(v => `<option value="${Number(v.id)}">${limpiar(v.talla)} - ${limpiar(v.color)} (quedan ${Number(v.stock)})</option>`).join("")}
+        </select>
+        <button class="boton-primario boton-agregar-producto" id="botonAgregarProducto" type="button" ${agotado ? "disabled" : ""}>
+          ${agotado ? "Agotado" : "Agregar al carrito"}
+        </button>
+        <p id="mensajeProducto" class="mensaje-producto" role="status" aria-live="polite"></p>
+      </div>
+    `;
+    document.title = `${producto.nombre} | HerDiex`;
+    $("botonAgregarProducto").addEventListener("click", () => {
+      const variante = producto.variantes.find(v => Number(v.id) === Number($("varianteProducto").value));
+      if (!variante) {
+        $("mensajeProducto").textContent = "Selecciona una variante disponible.";
+        return;
+      }
+
+      const carrito = JSON.parse(localStorage.getItem("herdiex_carrito2")) || [];
+      const existente = carrito.find(item => Number(item.id) === Number(variante.id));
+      if (existente && Number(existente.cantidad) >= Number(variante.stock)) {
+        $("mensajeProducto").textContent = "Ya agregaste todas las piezas disponibles de esta variante.";
+        return;
+      }
+
+      if (existente) {
+        existente.cantidad += 1;
+      } else {
+        carrito.push({
+          id: Number(variante.id),
+          productoId: Number(producto.id),
+          nombre: `${producto.nombre} (${variante.talla}, ${variante.color})`,
+          precio: Number(producto.precio),
+          stock: Number(variante.stock),
+          cantidad: 1
+        });
+      }
+
+      localStorage.setItem("herdiex_carrito2", JSON.stringify(carrito));
+      $("mensajeProducto").textContent = "Producto agregado al carrito.";
+    });
+
     $("tituloResenas").textContent = `Reseñas de ${producto.nombre}`;
     $("listaResenas").innerHTML = resenas.map(r =>
       `<article class="tarjeta-resena"><div class="estrellas">${"★".repeat(Math.max(0, Math.min(5, Number(r.calificacion))))}</div><p>${limpiar(r.comentario)}</p><strong>— ${limpiar(r.nombre)}</strong></article>`

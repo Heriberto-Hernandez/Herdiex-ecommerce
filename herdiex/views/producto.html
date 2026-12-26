@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reseñas | HerDiex</title>
+  <title>Producto | HerDiex</title>
   <link rel="stylesheet" href="../public/css/estilos.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,17 +31,35 @@
     </nav>
   </header>
 
-  <main class="contenedor pagina">
-    <p class="etiqueta-nosotros">Opiniones de compradores</p>
-    <h1 class="titulo-resenas" id="tituloResenas">Reseñas del producto</h1>
-    <div id="listaResenas" class="cuadricula-resenas"></div>
-    <form class="formulario formulario-resena" id="formularioResena" data-api="resenas">
-      <input type="hidden" name="producto_id" id="productoId">
-      <label>Calificación <select class="campo" name="calificacion"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
-      <label>Comentario <textarea class="campo" name="comentario" required></textarea></label>
-      <button class="boton-primario">Publicar reseña</button>
-    </form>
-    <p id="mensaje"></p>
+  <main class="contenedor pagina pagina-producto">
+    <section id="detalleProducto" class="detalle-producto" aria-live="polite">
+      <p>Cargando producto...</p>
+    </section>
+
+    <section class="seccion-resenas resenas-producto" id="resenas">
+      <p class="etiqueta-nosotros">Opiniones de compradores</p>
+      <h1 class="titulo-resenas" id="tituloResenas">Reseñas del producto</h1>
+      <div id="listaResenas" class="cuadricula-resenas"></div>
+      <div class="formulario-resena-contenedor">
+        <h2>Comparte tu opinión</h2>
+        <p>Inicia sesión para publicar una reseña.</p>
+        <form class="formulario formulario-resena" id="formularioResena" data-api="resenas">
+          <input type="hidden" name="producto_id" id="productoId">
+          <label>Calificación
+            <select class="campo" name="calificacion">
+              <option value="5">5 estrellas</option>
+              <option value="4">4 estrellas</option>
+              <option value="3">3 estrellas</option>
+              <option value="2">2 estrellas</option>
+              <option value="1">1 estrella</option>
+            </select>
+          </label>
+          <label>Comentario <textarea class="campo" name="comentario" required></textarea></label>
+          <button class="boton-primario">Publicar reseña</button>
+        </form>
+        <p id="mensaje" role="status" aria-live="polite"></p>
+      </div>
+    </section>
   </main>
 
   <footer class="pie-pagina" id="contacto">
@@ -71,6 +89,6 @@
     </div>
   </footer>
   <script src="../public/js/tema.js"></script>
-  <script src="../public/js/paginas.js"></script>
+  <script src="../public/js/paginas.js?v=20261225-producto"></script>
 </body>
 </html>
