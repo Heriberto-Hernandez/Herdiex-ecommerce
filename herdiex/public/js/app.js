@@ -21,6 +21,7 @@ const ModeloPersistencia = {
 
 // --- CONTROLADOR: Lógica de Interfaz y Eventos ---
 let listaProductosGlobal = [];
+const filtrosCatalogo = { texto: "", sexo: "", talla: "", color: "" };
 
 document.addEventListener("DOMContentLoaded", () => {
   inicializarTienda();
@@ -30,9 +31,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
 async function inicializarTienda() {
   listaProductosGlobal = await (await fetch("../api/productos.php")).json();
-  renderizarCatalogo(listaProductosGlobal);
+  configurarFiltrosCatalogo();
+  aplicarFiltrosCatalogo();
   actualizarVistaCarrito();
   actualizarVistaDeseos();
+  cargarResenasRecientes();
 
   const { usuario } = await (await fetch("../api/sesion.php")).json();
   if (usuario) {
@@ -41,6 +44,66 @@ async function inicializarTienda() {
     enlace.textContent = usuario.nombre;
     if (usuario.foto) enlace.insertAdjacentHTML("afterbegin", `<img class="avatar" src="../public/uploads/${usuario.foto}" alt=""> `);
   }
+}
+
+function escaparHTML(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, caracter => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[caracter]);
+}
+
+function configurarFiltrosCatalogo() {
+  const opciones = [
+    ["filtroSexo", [...new Set(listaProductosGlobal.map(p => p.categoria).filter(Boolean))]],
+    ["filtroTalla", [...new Set(listaProductosGlobal.flatMap(p => p.variantes.map(v => v.talla)).filter(Boolean))]],
+    ["filtroColor", [...new Set(listaProductosGlobal.flatMap(p => p.variantes.map(v => v.color)).filter(Boolean))]]
+  ];
+
+  opciones.forEach(([id, valores]) => {
+    const select = document.getElementById(id);
+    if (!select) return;
+    select.insertAdjacentHTML("beforeend", valores.map(valor =>
+      `<option value="${escaparHTML(valor)}">${escaparHTML(valor)}</option>`
+    ).join(""));
+    select.addEventListener("change", () => {
+      filtrosCatalogo[id === "filtroSexo" ? "sexo" : id === "filtroTalla" ? "talla" : "color"] = select.value;
+      aplicarFiltrosCatalogo();
+    });
+  });
+}
+
+function aplicarFiltrosCatalogo() {
+  const texto = filtrosCatalogo.texto;
+  const filtrados = listaProductosGlobal.filter(producto => {
+    const coincideTexto = [producto.nombre, producto.categoria, producto.material]
+      .some(valor => String(valor || "").toLowerCase().includes(texto));
+    const coincideSexo = !filtrosCatalogo.sexo || producto.categoria === filtrosCatalogo.sexo;
+    const coincideVariante = (!filtrosCatalogo.talla && !filtrosCatalogo.color) ||
+      producto.variantes.some(variante =>
+        (!filtrosCatalogo.talla || variante.talla === filtrosCatalogo.talla) &&
+        (!filtrosCatalogo.color || variante.color === filtrosCatalogo.color)
+      );
+    return coincideTexto && coincideSexo && coincideVariante;
+  });
+  renderizarCatalogo(filtrados);
+}
+
+async function cargarResenasRecientes() {
+  const contenedor = document.getElementById("resenasRecientes");
+  if (!contenedor) return;
+  const resenas = await (await fetch("../api/resenas.php")).json();
+  contenedor.innerHTML = resenas.map(resena => `
+    <article class="tarjeta-resena">
+      <div class="estrellas">${"★".repeat(Math.max(0, Math.min(5, Number(resena.calificacion))))}</div>
+      <p>${escaparHTML(resena.comentario)}</p>
+      <strong>— ${escaparHTML(resena.nombre)}</strong>
+      <a class="enlace-resena-producto" href="producto.html?id=${Number(resena.producto_id)}">${escaparHTML(resena.producto)}</a>
+    </article>
+  `).join("") || "<p>Aún no hay reseñas de productos.</p>";
 }
 
 // 1. Renderizado del Catálogo
@@ -56,29 +119,33 @@ function renderizarCatalogo(productos) {
   const listaDeseos = ModeloPersistencia.obtenerDeseos();
 
   productos.forEach(producto => {
+    const variantes = producto.variantes.filter(variante =>
+      (!filtrosCatalogo.talla || variante.talla === filtrosCatalogo.talla) &&
+      (!filtrosCatalogo.color || variante.color === filtrosCatalogo.color)
+    );
     const esDeseo = listaDeseos.some(d => d.productoId === producto.id);
     const tarjeta = document.createElement("article");
     tarjeta.className = "tarjeta-producto";
     tarjeta.innerHTML = `
       <div class="tarjeta-imagen-contenedor">
         ${(producto.imagen_principal || '').includes('.')
-          ? `<img src="../public/img/${producto.imagen_principal}" alt="">`
-          : `<span style="font-size: 5rem;">${producto.imagen_principal || '👕'}</span>`}
+          ? `<img src="../public/img/${encodeURIComponent(producto.imagen_principal)}" alt="${escaparHTML(producto.nombre)}">`
+          : `<span style="font-size: 5rem;">${escaparHTML(producto.imagen_principal || '👕')}</span>`}
         <button class="boton-deseo-flotante" onclick="conmutarDeseo(${producto.id})" title="Favorito">
           ${esDeseo ? '❤️' : '🤍'}
         </button>
       </div>
       <div class="tarjeta-cuerpo">
-        <span class="categoria-tag">${producto.categoria} • ${producto.material}</span>
-        <h3>${producto.nombre}</h3>
-        <p class="descripcion-prenda">${producto.descripcion}</p>
+        <span class="categoria-tag">${escaparHTML(producto.categoria)} • ${escaparHTML(producto.material)}</span>
+        <h3>${escaparHTML(producto.nombre)}</h3>
+        <p class="descripcion-prenda">${escaparHTML(producto.descripcion)}</p>
         <select class="campo" id="variante${producto.id}">
-          ${producto.variantes.map(v => `<option value="${v.id}">${v.talla} - ${v.color} (quedan ${v.stock})</option>`).join('')}
+          ${variantes.map(v => `<option value="${v.id}">${escaparHTML(v.talla)} - ${escaparHTML(v.color)} (quedan ${v.stock})</option>`).join('')}
         </select>
-        <a href="producto.html?id=${producto.id}">Reseñas</a>
+        <a href="producto.html?id=${producto.id}">Ver reseñas</a>
         <div class="tarjeta-pie">
           <span class="precio-texto">$${Number(producto.precio).toFixed(2)}</span>
-          <button class="boton-primario" onclick="agregarAlCarrito(elegido(${producto.id}))" ${producto.variantes.length ? '' : 'disabled'}>${producto.variantes.length ? 'Agregar' : 'Agotado'}</button>
+          <button class="boton-primario" onclick="agregarAlCarrito(elegido(${producto.id}))" ${variantes.length ? '' : 'disabled'}>${variantes.length ? 'Agregar' : 'Agotado'}</button>
         </div>
       </div>
     `;
@@ -220,12 +287,8 @@ function configurarEventosUI() {
 
   // Buscador interactivo en tiempo real
   document.getElementById("campoBusqueda").addEventListener("input", (e) => {
-    const texto = e.target.value.toLowerCase().trim();
-    const filtrados = listaProductosGlobal.filter(p => 
-      p.nombre.toLowerCase().includes(texto) || 
-      p.categoria.toLowerCase().includes(texto)
-    );
-    renderizarCatalogo(filtrados);
+    filtrosCatalogo.texto = e.target.value.toLowerCase().trim();
+    aplicarFiltrosCatalogo();
   });
 }
 

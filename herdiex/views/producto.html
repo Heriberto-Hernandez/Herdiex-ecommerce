@@ -32,9 +32,10 @@
   </header>
 
   <main class="contenedor pagina">
-    <h2>Reseñas</h2>
-    <div id="listaResenas"></div>
-    <form class="formulario" data-api="resenas">
+    <p class="etiqueta-nosotros">Opiniones de compradores</p>
+    <h1 class="titulo-resenas" id="tituloResenas">Reseñas del producto</h1>
+    <div id="listaResenas" class="cuadricula-resenas"></div>
+    <form class="formulario formulario-resena" id="formularioResena" data-api="resenas">
       <input type="hidden" name="producto_id" id="productoId">
       <label>Calificación <select class="campo" name="calificacion"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
       <label>Comentario <textarea class="campo" name="comentario" required></textarea></label>

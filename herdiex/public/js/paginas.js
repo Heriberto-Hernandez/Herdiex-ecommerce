@@ -83,10 +83,21 @@ async function cargar() {
   if ($("listaResenas")) {
     const id = new URLSearchParams(location.search).get("id");
     $("productoId").value = id;
-    const resenas = await pedir("resenas.php?id=" + id);
+    const [productos, resenas] = await Promise.all([
+      pedir("productos.php"),
+      pedir("resenas.php?id=" + encodeURIComponent(id))
+    ]);
+    const producto = productos.find(p => String(p.id) === id);
+    if (!producto) {
+      $("tituloResenas").textContent = "Producto no encontrado";
+      $("listaResenas").innerHTML = "<p>No se encontró este producto.</p>";
+      $("formularioResena").hidden = true;
+      return;
+    }
+    $("tituloResenas").textContent = `Reseñas de ${producto.nombre}`;
     $("listaResenas").innerHTML = resenas.map(r =>
-      `<article class="tarjeta-resena"><div class="estrellas">${"★".repeat(r.calificacion)}</div><p>${limpiar(r.comentario)}</p><strong>${limpiar(r.nombre)}</strong></article>`
-    ).join("") || "<p>Todavía no hay reseñas.</p>";
+      `<article class="tarjeta-resena"><div class="estrellas">${"★".repeat(Math.max(0, Math.min(5, Number(r.calificacion))))}</div><p>${limpiar(r.comentario)}</p><strong>— ${limpiar(r.nombre)}</strong></article>`
+    ).join("") || "<p>Todavía no hay reseñas para este producto.</p>";
   }
 
   if ($("listaTarjetas") || $("selectTarjeta")) {

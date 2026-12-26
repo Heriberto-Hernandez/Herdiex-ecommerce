@@ -491,6 +491,16 @@ body {
   margin-bottom: 4rem;
 }
 
+.filtros-catalogo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 760px;
+  margin: 0 auto 1.5rem;
+}
+.filtros-catalogo label { font-weight: 600; }
+.filtros-catalogo .campo { margin: 0.35rem 0 0; }
+
 .tarjeta-producto {
   background: var(--color-tarjeta);
   border: 1px solid var(--color-borde);
@@ -625,6 +635,18 @@ body {
   color: #F59E0B;
   margin-bottom: 0.5rem;
 }
+.enlace-resena-producto {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--color-primario);
+  font-weight: 600;
+}
+.titulo-resenas {
+  margin: 0.35rem 0 1rem;
+  color: var(--color-primario);
+  font-family: var(--tipografia-titulos);
+}
+.formulario-resena { max-width: 520px; }
 
 .grupo-acordeon details {
   background: white;
@@ -981,6 +1003,7 @@ body {
 [data-tema="oscuro"] .avatar-perfil { background: #293B2E; }
 
 @media (max-width: 600px) {
+  .filtros-catalogo { grid-template-columns: 1fr; gap: 0.5rem; }
   .encabezado-cuenta { align-items: flex-start; }
   .encabezado-cuenta h1 { font-size: 1.65rem; }
   .resumen-perfil { grid-template-columns: 56px minmax(0, 1fr); align-items: start; }
