@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mis tarjetas | HerDiex</title>
+  <title>Mi cuenta | HerDiex</title>
   <link rel="stylesheet" href="../public/css/estilos.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,9 +31,37 @@
     </nav>
   </header>
 
-  <main class="contenedor pagina">
-    <h2>Mis tarjetas</h2>
-    <div id="listaTarjetas"></div>
+  <main class="contenedor pagina pagina-cuenta">
+    <div class="encabezado-cuenta">
+      <div>
+        <p class="etiqueta-nosotros">Mi cuenta</p>
+        <h1>Hola, <span id="nombrePerfil">bienvenido</span></h1>
+        <p>Administra tu perfil, tus tarjetas y tus compras.</p>
+      </div>
+      <button class="boton-secundario" id="botonSalir" type="button">Cerrar sesión</button>
+    </div>
+
+    <section class="tarjeta-cuenta resumen-perfil" aria-labelledby="tituloPerfil">
+      <div class="avatar-perfil" id="avatarPerfil" aria-hidden="true"></div>
+      <div class="datos-perfil">
+        <h2 id="tituloPerfil">Tu perfil</h2>
+        <p id="resumenCorreo"></p>
+        <p id="resumenTelefono"></p>
+      </div>
+      <button class="enlace-configuracion" id="botonEditarPerfil" type="button" aria-expanded="false" aria-controls="formularioPerfil">Editar perfil</button>
+      <form class="formulario formulario-perfil" id="formularioPerfil" data-api="perfil" hidden>
+        <p class="texto-ayuda-perfil">Configuración del perfil</p>
+        <label>Nombre <input class="campo" type="text" name="nombre" id="campoNombre" required maxlength="120"></label>
+        <label>Correo <input class="campo" type="email" name="correo" id="campoCorreo" required maxlength="190"></label>
+        <label>Teléfono <input class="campo" type="tel" name="telefono" id="campoTelefono" required maxlength="30"></label>
+        <button class="boton-primario">Guardar cambios</button>
+      </form>
+      <p id="mensaje" class="mensaje-perfil" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="seccion-cuenta">
+      <h2>Mis tarjetas</h2>
+      <div id="listaTarjetas" class="lista-tarjetas"></div>
     <p>Es una simulación: usa un número inventado.</p>
     <form class="formulario" data-api="tarjetas">
       <label>Titular <input class="campo" type="text" name="titular" required ></label>
@@ -42,10 +70,12 @@
       <label>Año (AA) <input class="campo" type="text" name="anio" required maxlength="2"></label>
       <button class="boton-primario">Guardar tarjeta</button>
     </form>
-    <p id="mensaje"></p>
-    <h2>Mis compras</h2>
-    <div id="listaCompras"></div>
-    <button class="boton-secundario" id="botonSalir">Cerrar sesión</button>
+    </section>
+
+    <section class="seccion-cuenta">
+      <h2>Mis compras</h2>
+      <div id="listaCompras" class="lista-compras"></div>
+    </section>
   </main>
 
   <footer class="pie-pagina" id="contacto">
@@ -74,6 +104,7 @@
       <p>&copy; 2026 HerDiex. Todos los derechos reservados. Moda responsable y ecológica.</p>
     </div>
   </footer>
+  <script src="../public/js/tema.js"></script>
   <script src="../public/js/paginas.js"></script>
 </body>
 </html>

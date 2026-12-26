@@ -837,3 +837,156 @@ body {
 .pie-panel .boton-primario { text-align: center; }
 .acciones-usuario { flex-wrap: wrap; }
 .pagina h2 { margin-top: 1.5rem; }
+
+/* Cuenta */
+.pagina-cuenta { max-width: 960px; }
+.encabezado-cuenta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
+}
+.encabezado-cuenta h1 {
+  color: var(--color-primario);
+  font-family: var(--tipografia-titulos);
+  font-size: 2rem;
+}
+.encabezado-cuenta .etiqueta-nosotros { margin-bottom: 0.25rem; }
+.encabezado-cuenta .boton-secundario { margin: 0; }
+.tarjeta-cuenta {
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--color-borde);
+  border-radius: 10px;
+  background: var(--color-tarjeta);
+  box-shadow: var(--sombra-suave);
+}
+.resumen-perfil {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+.resumen-perfil h2 { margin: 0 0 0.25rem; }
+.resumen-perfil p { color: var(--color-texto-mutado); }
+.datos-perfil { min-width: 0; }
+.avatar-perfil {
+  display: grid;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #EBF3ED;
+  color: var(--color-primario);
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.avatar-perfil img { width: 100%; height: 100%; object-fit: cover; }
+.enlace-configuracion {
+  border: 0;
+  background: transparent;
+  color: var(--color-primario);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.enlace-configuracion:hover { text-decoration: underline; }
+.formulario-perfil[hidden] { display: none; }
+.texto-ayuda-perfil { grid-column: 1 / -1; font-weight: 600; }
+.mensaje-perfil { grid-column: 1 / -1; }
+.seccion-cuenta { margin-top: 2rem; }
+.seccion-cuenta > h2 { color: var(--color-primario); }
+.seccion-cuenta > p { color: var(--color-texto-mutado); }
+.formulario-perfil {
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 100%;
+  margin-bottom: 0.75rem;
+}
+.formulario-perfil label:first-child { grid-column: 1 / -1; }
+.formulario-perfil button { justify-self: start; }
+.lista-tarjetas, .lista-compras { display: grid; gap: 0.75rem; margin-top: 1rem; }
+.fila-tarjeta, .fila-compra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.fila-tarjeta p, .fila-compra span { color: var(--color-texto-mutado); }
+.fila-tarjeta .boton-secundario { margin: 0; }
+.boton-tema {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-texto);
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.boton-tema:hover { border-color: var(--color-acento); }
+.enlaces-navegacion .boton-tema {
+  width: auto;
+  height: auto;
+  padding: 0.2rem 0.5rem;
+  border-color: rgba(226, 236, 228, 0.45);
+  color: #E2ECE4;
+}
+
+[data-tema="oscuro"] {
+  color-scheme: dark;
+  --color-fondo: #111915;
+  --color-tarjeta: #1B2620;
+  --color-primario: #B8D9BC;
+  --color-primario-suave: #A6C9AA;
+  --color-acento: #10B981;
+  --color-acento-hover: #34D399;
+  --color-texto: #E7EEE8;
+  --color-texto-mutado: #AAB8AD;
+  --color-borde: #34443A;
+  --color-peligro: #FB7185;
+  --sombra-suave: 0 4px 12px rgba(0, 0, 0, 0.22);
+}
+[data-tema="oscuro"] body,
+[data-tema="oscuro"] .encabezado-superior,
+[data-tema="oscuro"] .tarjeta-producto,
+[data-tema="oscuro"] .tarjeta-resena,
+[data-tema="oscuro"] .grupo-acordeon details,
+[data-tema="oscuro"] .caja-modal,
+[data-tema="oscuro"] .panel-lateral,
+[data-tema="oscuro"] .tarjeta-contacto,
+[data-tema="oscuro"] .datos-negocio,
+[data-tema="oscuro"] .tarjeta-politica,
+[data-tema="oscuro"] .tarjeta-cuenta {
+  background-color: var(--color-tarjeta);
+  color: var(--color-texto);
+}
+[data-tema="oscuro"] .seccion-hero,
+[data-tema="oscuro"] .hero-nosotros,
+[data-tema="oscuro"] .hero-contacto,
+[data-tema="oscuro"] .redes-contacto {
+  background: linear-gradient(135deg, #1B2B21 0%, #18221C 100%);
+}
+[data-tema="oscuro"] .campo,
+[data-tema="oscuro"] .barra-busqueda input {
+  border-color: var(--color-borde);
+  background: #111915;
+  color: var(--color-texto);
+}
+[data-tema="oscuro"] .codigo-descuento,
+[data-tema="oscuro"] .boton-deseo-flotante {
+  background: #1B2620;
+  color: var(--color-primario);
+}
+[data-tema="oscuro"] .avatar-perfil { background: #293B2E; }
+
+@media (max-width: 600px) {
+  .encabezado-cuenta { align-items: flex-start; }
+  .encabezado-cuenta h1 { font-size: 1.65rem; }
+  .resumen-perfil { grid-template-columns: 56px minmax(0, 1fr); align-items: start; }
+  .enlace-configuracion { grid-column: 2; justify-self: start; }
+  .formulario-perfil { grid-column: 1 / -1; }
+  .formulario-perfil { grid-template-columns: 1fr; }
+  .formulario-perfil label:first-child { grid-column: auto; }
+  .fila-compra { align-items: flex-start; flex-direction: column; gap: 0.2rem; }
+}
